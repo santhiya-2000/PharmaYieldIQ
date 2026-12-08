@@ -1,33 +1,70 @@
-# PharmaYieldIQ — Predicting Pharmaceutical Batch Yield
+# PharmaYieldIQ
 
-**CS 5821 Machine Learning | Four-speaker group-project starter (Fall 2026)**
+**Pharmaceutical Batch Yield Prediction | Machine Learning Comparison | Streamlit**
 
-This repository is an **academic ML comparison**, not a manufacturing control application. It compares five regression algorithms (OLS, Ridge, Lasso, PCR, KNN) to predict the numeric `batch_yield` field from historical pharmaceutical manufacturing records. It includes a Streamlit UI, a headless experiment CLI, project tests, a 20-slide presentation with presenter notes, a course-format report draft and the architecture diagram.
+PharmaYieldIQ is a CS 5821 machine-learning project that predicts **overall pharmaceutical manufacturing batch yield** (`batch_yield`) using historical manufacturing data. It compares five regression methods—**Ordinary Least Squares (OLS), Ridge, Lasso, Principal Component Regression (PCR), and K-Nearest Neighbors (KNN)**—under the same evaluation framework.
 
-## 1. The dataset and provenance
+The Streamlit dashboard has **three tabs: Dataset, EDA, and Results**. Charts displayed in the app are also saved to the project directory so they can be included in GitHub.
 
-Use **Laboratory.csv** from the official published dataset:
+> **Scope:** Academic research prototype for understanding historical associations. It is not a validated system for operational pharmaceutical manufacturing decisions.
 
-- Žagar, Janja and Mihelič, Jurij. (2022). *Big data collection in pharmaceutical manufacturing and its use for product quality predictions*. **Scientific Data** 9, article 99. https://doi.org/10.1038/s41597-022-01203-x
-- Dataset collection: https://doi.org/10.6084/m9.figshare.c.5645578.v3
-- The paper describes **1,005 recorded batches and 53 laboratory columns**. There are **multiple outcomes**; **53 columns ≠ 53 safe inputs**.
-- **Response:** `batch_yield`, the overall yield (percentage). Do not use `tbl_yield` or other outcome variables as predictors when aiming for a pre-outcome estimate.
+## Project workflow
 
-**No research data CSV is bundled with the ZIP.** Download `Laboratory.csv` from the paper's Figshare repository and place it in `data/Laboratory.csv`, or upload it through Streamlit. Avoid substituting the older 176-row `ChemicalManufacturingProcess.csv`: it is a different experiment.
-
-## 2. Install and run in VS Code
-
-Open a VS Code terminal **inside the project folder**, where `app.py` and `requirements.txt` appear.
-
-### Windows (PowerShell)
-
-```powershell
-python3 -m pip install -r requirements.txt
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
+```text
+Published Laboratory.csv
+        |
+        v
+Load and validate data (target: batch_yield)
+        |
+        v
+Select prediction-time input features / reduce leakage
+        |
+        v
+80% training (804 batches) | 20% held-out testing (201 batches)
+        |
+        v
+Preprocessing within each model pipeline
+  - Numeric: median imputation + standard scaling
+  - Categorical: missing-value handling + one-hot encoding
+        |
+        v
+Train and tune 5 independent regression methods
+  OLS | Ridge (L2) | Lasso (L1) | PCR (PCA + OLS) | KNN
+        |
+        v
+5-fold cross-validation on training data
+        |
+        v
+Select model using lowest CV RMSE
+        |
+        v
+Evaluate on held-out test set (RMSE, MAE, R²)
+        |
+        v
+Streamlit visualization + auto-saved PNG plots
 ```
+
+All five models predict the same target from the same selected inputs. The models are **compared independently**, rather than chained together.
+
+## Dataset and citation
+
+The source is the published pharmaceutical manufacturing dataset by **Janja Žagar and Jurij Mihelič (2022)**.
+
+- **Research article:** [*Big data collection in pharmaceutical manufacturing and its use for product quality predictions*](https://doi.org/10.1038/s41597-022-01203-x), *Scientific Data* 9, article 99 (2022).
+- **Data collection:** [figshare dataset (version 3)](https://doi.org/10.6084/m9.figshare.c.5645578.v3).
+- **File used by this app:** `Laboratory.csv`.
+- **Target:** `batch_yield`, overall manufacturing batch yield (percentage).
+- **Observed dashboard run:** 1,005 batch records, 55 imported columns, and 12 selected candidate inputs. The published article documents 53 fields in its original `Laboratory.csv` data dictionary; check the headers of the particular downloaded CSV when reproducing these figures.
+
+**The original research CSV is not included in this repository.** Download it from the cited research collection, and upload it in the dashboard. The loader handles both semicolon-separated and comma-separated CSVs.
+
+### Input selection and leakage
+
+Candidate predictors include product information and incoming active-pharmaceutical-ingredient (API) measurements. Only variables available at the **intended time of prediction** should be selected. Post-outcome variables such as `batch_yield`, `tbl_yield`, and finished-product measurements must not be used as predictors. Batch identifiers also warrant careful review: even if technically selectable, identifiers may not generalize to new batches.
+
+## Quick start
+
+Open a terminal inside the folder containing `app.py`.
 
 ### macOS / Linux
 
@@ -38,103 +75,165 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open **http://localhost:8501** on the same computer if it doesn't open automatically. If PowerShell blocks script activation, use Command Prompt with `.venv\Scripts\activate.bat`, or directly invoke `.venv\Scripts\python.exe`.
+### Windows PowerShell
 
-### In the app
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
-1. Upload the official `Laboratory.csv` file.
-2. Examine Dataset and EDA tabs.
-3. **Select only inputs known at your defined prediction time**. Proposed default names are suggestions, NOT guaranteed-safe predictors. Confirm them against the paper's Table 4 data dictionary.
-4. Click **Train and compare models**. The pipeline runs OLS, Ridge, Lasso, PCR, and KNN through five-fold training cross-validation.
-5. Record the winner selected by **training CV RMSE**. Report test scores separately; do not tune on the test partition.
-6. Capture dashboard screenshots, and export scores/predictions.
+Open the **Local URL** shown in the terminal (normally `http://localhost:8501`). Requires Python 3.10 or later.
 
-## 3. Headless command (generates image files)
+### Using the dashboard
 
-If you want PNGs saved without manually taking screenshots:
+1. Upload the downloaded `Laboratory.csv` in the left sidebar.
+2. Review the chosen features and confirm they are available before the yield outcome.
+3. Use a **20% test split** to reproduce the reported experiment.
+4. Click **Train and compare models**.
+5. Explore the **Dataset**, **EDA**, and **Results** tabs. The charts are written to `outputs/plots/` as you use the app.
+
+There is **no Screenshots & exports tab**; the file saving happens automatically.
+
+## Dashboard screenshots
+
+The `screenshots/` folder preserves images captured from the team's working Streamlit run.
+
+| Dataset overview | Yield distribution |
+|:---:|:---:|
+| ![Dataset overview](screenshots/dataset.png) | ![Yield distribution](screenshots/yield_histogram.png) |
+
+| Model comparison | Actual vs. predicted |
+|:---:|:---:|
+| ![Model comparison](screenshots/cv_barplot.png) | ![Actual versus predicted](screenshots/actual_vs_pred.png) |
+
+| Residual diagnostics | Missing-value analysis |
+|:---:|:---:|
+| ![Residual plot](screenshots/residuals.png) | ![Missingness](screenshots/missingness.png) |
+
+See [`screenshots/PROVENANCE.md`](screenshots/PROVENANCE.md) for details about the screenshot evidence and transcribed values. Screenshots are **not** a substitute for fresh exported results from a repeatable run.
+
+## Model evaluation and results
+
+Training uses an **80/20 train/test split** (804 and 201 batches for the documented run). The 804 training batches are used for five-fold cross-validation and hyperparameter tuning. Preprocessing is fitted inside each training fold to avoid data leakage. **The lowest cross-validation RMSE determines the selected model.** Held-out test data is used for final evaluation, not for choosing the winner.
+
+| Model | CV RMSE ↓ | Test RMSE ↓ | Test MAE ↓ | Test R² ↑ |
+|:--|--:|--:|--:|--:|
+| **Ridge** | **1.0350** | **0.9355** | **0.6600** | **0.2497** |
+| KNN | 1.0751 | 1.0860 | 0.7616 | -0.0111 |
+| PCR | 1.0779 | 0.9718 | 0.7077 | 0.1904 |
+| Lasso | 1.0794 | 0.9497 | 0.6806 | 0.2268 |
+| OLS | 1.3432 | 1.2760 | 0.8920 | -0.3958 |
+
+*Values transcribed from the team's previous Streamlit screenshots; fresh runs may differ if input choices or software settings differ.*
+
+**Ridge** achieved the lowest cross-validation RMSE. Its test R² of **0.2497** indicates **modest predictive performance**, rather than 24.97% classification accuracy. Some lower-yield batches were harder to predict, as seen in the diagnostic plots.
+
+### What the metrics mean
+
+- **RMSE (root mean squared error):** typical prediction error scale, with extra emphasis on larger errors; lower is better.
+- **MAE (mean absolute error):** average absolute difference between actual and predicted batch yield; lower is better.
+- **R² (coefficient of determination):** improvement in squared error relative to always predicting the test-set mean; higher is better and values can be negative.
+
+## Automatically saved files
+
+After uploading the data, the app saves the yield histogram. After clicking **Train and compare models**, it saves **12 PNG charts** in `outputs/plots/`:
+
+```text
+outputs/
+├── model_comparison.csv
+├── run_protocol.json
+├── missingness_by_column.csv
+├── correlation_matrix.csv          # when 2+ numeric inputs are selected
+└── plots/
+    ├── yield_distribution.png
+    ├── cv_model_comparison.png
+    ├── actual_vs_predicted_ols.png
+    ├── residuals_ols.png
+    ├── actual_vs_predicted_ridge.png
+    ├── residuals_ridge.png
+    ├── actual_vs_predicted_lasso.png
+    ├── residuals_lasso.png
+    ├── actual_vs_predicted_pcr.png
+    ├── residuals_pcr.png
+    ├── actual_vs_predicted_knn.png
+    └── residuals_knn.png
+```
+
+**Note:** `outputs/plots/` initially contains only a README. The PNG files are created when you run an experiment with the actual dataset. `screenshots/` contains already-captured evidence; `outputs/plots/` contains plots generated by the current execution.
+
+The Streamlit UI automatically saves the model summary and run configuration. The **command-line runner**, described below, additionally saves per-test-batch predictions and a fitted pipeline.
+
+## Run without Streamlit (optional)
+
+To run the same experiment from the terminal, place the official CSV at `data/Laboratory.csv` (ignored by Git), then run:
 
 ```bash
 python scripts/run_experiment.py --data data/Laboratory.csv
 ```
 
-If the default conservative selection does not suit your chosen prediction time, supply reviewed feature names explicitly:
+This creates model scores, test predictions, run settings, a fitted model (`selected_pipeline.joblib`), and PNG graphs in `outputs/`. The `.gitignore` excludes the original CSV, prediction-level output, and model binaries from Git commits by default.
 
-```bash
-python scripts/run_experiment.py --data data/Laboratory.csv --features code strength size api_water
-```
-
-The second command is an **example of syntax only**; confirm each column exists and is available at your chosen time. Real column names may differ. Result files are written to `outputs/`:
-
-- `model_comparison.csv` (CV and held-out metrics for the five models)
-- `test_predictions.csv` (actual and predicted yields for held-out rows)
-- `run_protocol.json` (feature list, split, seed, selected model)
-- `selected_pipeline.joblib` (the chosen fitted pipeline; load only trusted artifacts)
-- `yield_distribution.png`, `cv_model_comparison.png`, `actual_vs_predicted.png`, `test_residuals.png`
-
-**Do not represent test-generated or synthetic results as published-data results.** The ZIP contains no claimed empirical model winner.
-
-## 4. Testing
+To run automated code checks:
 
 ```bash
 python -m pytest -q
 ```
 
-The test suite runs on generated toy numerical records **only to test the software behavior**. These are not pharmaceutical results. Tests cover safe default feature selection, leakage blocking, CV comparisons, all five algorithms and missing-target handling.
+## Upload source code and graphs to GitHub
 
-## 5. How the machine learning works
+The repository's `.gitignore` keeps virtual environments, Python caches, the original `Laboratory.csv`, and model binaries out of version control, while allowing chart PNGs, aggregate metrics, and run configuration files.
 
-```
-Laboratory.csv (target: batch_yield)
-       ↓
-Schema checks; block IDs/outcomes; choose features available at prediction time
-       ↓
-Train (80%)                         Untouched test (20%)
-       ↓                                   │
-Numeric/categorical Pipeline             │
-       ↓                                   │
-OLS | Ridge | Lasso | PCR | KNN            │
-       ↓                                   │
-5-fold training GridSearchCV              │
-       ↓                                   │
-Select winner by lowest CV RMSE ──────────┘
-       ↓
-Final held-out RMSE, MAE, R²; plots and dashboard
+From inside the project folder, after running the dashboard:
+
+```bash
+git status
+git add README.md app.py src/ scripts/ tests/ assets/ screenshots/ requirements.txt .gitignore data/README.md outputs/README.md outputs/plots/ outputs/model_comparison.csv outputs/run_protocol.json
+git commit -m "Document PharmaYieldIQ and save model plots"
+git push
 ```
 
-We standardize numeric inputs, use a one-hot encoder for categoricals, impute missing predictors inside each training fold, and search tuning grids only on training data. **All experimental conclusions must be updated once the official CSV has been run.** A random split can overestimate real-world future performance if batches are related; a group- or time-aware evaluation is an extension, not a claim this starter has validated.
+If you have not created and connected a GitHub repository yet, follow [GitHub's official instructions for adding locally hosted code](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github). If you have not run the models yet, the `outputs/model_comparison.csv` and `outputs/run_protocol.json` files will not exist; omit those two paths from `git add`.
 
-## 6. Presentation and report
+**Generated files do not push themselves to GitHub.** Run the dashboard, review the saved files, then commit and push from your local Git repository.
 
-- `slides/PharmaYieldIQ_20_Slides_FOUR_SPEAKERS_DRAFT.pptx`: **20 editable slides**, exactly five per member. **Speaker notes are embedded in all 20 slides**.
-- `notes/SPEAKER_NOTES_FOUR_PEOPLE.md`: separate printable narration script.
-- `report/PharmaYieldIQ_Course_Report_DRAFT.docx`: 7 rendered pages = **cover+abstract + 5 content pages + references**, matching the course's five-page main body requirement.
-- `ABSTRACT.md`: standalone ~200-word abstract (outcome placeholder pending).
-- `assets/PharmaYieldIQ_Lecture_Style_Architecture.png`: detailed architecture diagram styled after the lectures.
-- `screenshots/README.md`: screenshots to take and where to place them.
-- `CONTRIBUTIONS.md`: **proposed** role division and slide assignments.
-- `references/project_5821_fall2026.pdf`: professor's project instructions, included for convenient reference.
-
-**Presentation timing:** professor specifies approximately 10 minutes; 20 slides = ~30 seconds each, four speakers ~2½ minutes per person.
-
-### Final-report checklist
-
-1. Capture real dataset images / metrics; replace `[TBD]` and screenshot placeholders.
-2. Review the exact feature-selection timing and leakage risks before claiming validity.
-3. Update the abstract with the actual selected model and RMSE/MAE/R².
-4. Verify speaker contributions describe work the team really completed.
-5. Submit report as **`GroupX.pdf`** (X = group number/name), as required in the course handout, and upload the code separately or provide the repository URL.
-6. The course brief normally permits **2–3 students**; a **four-member team requires instructor permission**. Confirm approval before final submission.
-
-## 7. Directory structure
+## Project structure
 
 ```text
-PharmaYieldIQ/
-├── app.py                        # Streamlit UI
-├── src/data.py                   # CSV loading, feature safety
-├── requirements.txt
-├── data/README.md                # official CSV source
-├── outputs/                      # scores/predictions after running
-├── assets/                       # architecture diagram
-├── screenshots/README.md         # screenshot checklist
-├── ABSTRACT.md
+PharmaYieldIQ_GitReady_Project/
+├── app.py                    # 3-tab Streamlit application; saves graphs
+├── requirements.txt          # Python packages
+├── src/
+│   ├── data.py               # CSV parsing, checks, feature selection
+│   ├── modeling.py           # Model training, CV, evaluation
+│   └── plots.py              # Plotting functions
+├── scripts/
+│   └── run_experiment.py     # Optional command-line experiment
+├── tests/
+│   └── test_pipeline.py      # Automated checks
+├── data/
+│   └── README.md             # Instructions to obtain Laboratory.csv
+├── outputs/
+│   ├── README.md
+│   └── plots/README.md       # Generated PNG files appear here
+├── screenshots/              # Captured dashboard results and provenance
+├── assets/                   # Architecture diagram
+├── .gitignore
+└── README.md
 ```
+
+## Team contributions
+
+| Team member | Technical workstream |
+|:--|:--|
+| **Aimen Ahmad** | Dataset understanding, EDA, and OLS baseline |
+| **Fariba Rahimi** | Preprocessing and Ridge Regression |
+| **Lingamuthu Kalyanasundaram** | Lasso Regression, PCA, and PCR |
+| **Santhiya Venkatesh** | KNN, comparative evaluation, and Streamlit integration |
+
+## Reference
+
+Žagar, J., & Mihelič, J. (2022). Big data collection in pharmaceutical manufacturing and its use for product quality predictions. *Scientific Data, 9*, 99. https://doi.org/10.1038/s41597-022-01203-x
+
+Data collection: https://doi.org/10.6084/m9.figshare.c.5645578.v3

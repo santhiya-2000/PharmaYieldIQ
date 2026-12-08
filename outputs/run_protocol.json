@@ -1,0 +1,27 @@
+{
+  "raw_rows": 1005,
+  "rows_with_target": 1005,
+  "rows_missing_target": 0,
+  "features": [
+    "code",
+    "strength",
+    "size",
+    "api_code",
+    "api_batch",
+    "api_water",
+    "api_total_impurities",
+    "api_l_impurity",
+    "api_content",
+    "api_ps01",
+    "api_ps05",
+    "api_ps09"
+  ],
+  "selected_by": "lowest 5-fold CV RMSE (training data only)",
+  "selected_model": "Ridge",
+  "test_size": 0.2,
+  "n_splits": 5,
+  "random_seed": 42,
+  "target": "batch_yield",
+  "test_scored_once_per_candidate": true,
+  "note": "Test scores are descriptive only; do not use them to tune/select."
+}
