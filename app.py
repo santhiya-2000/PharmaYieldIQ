@@ -4,7 +4,6 @@ Run from the project root: streamlit run app.py
 """
 from __future__ import annotations
 import hashlib
-import json
 from pathlib import Path
 import src.data as loader_module
 import pandas as pd
@@ -21,15 +20,17 @@ st.markdown("""<style>
 st.title("PharmaYieldIQ")
 st.caption(f"Loaded parser: `{Path(loader_module.__file__).resolve()}`")
 st.caption("CS 5821 · Pharma 4.0-inspired academic comparison · Predicting overall pharmaceutical batch yield")
-#st.info("Academic research prototype only. It describes historical associations, not causal effects or operational manufacturing recommendations.")
+
 
 with st.sidebar:
     st.header("1 · Load research dataset")
     upload = st.file_uploader("Upload the official Laboratory.csv", type=["csv"])
+    st.markdown("Source: Žagar & Mihelič, *Scientific Data* (2022). See README for DOI.")
+    st.caption("The data file is not shipped in the ZIP; use the official research collection.")
 
 if upload is None:
     st.subheader("Start here")
-    st.markdown("1. Get **Laboratory.csv** from the cited dataset collection.\n2. Upload it in the sidebar.\n3. Select only variables available at the intended prediction point.\n4. Run the five-model comparison.\n5. Save plots for your slides/report.")
+    st.markdown("1. Get **Laboratory.csv** from the cited dataset collection.\n2. Upload it in the sidebar.\n3. Select only variables available at the intended prediction point.\n4. Run the five-model comparison.\n5. Review the model comparison and prediction diagnostics.")
     st.stop()
 
 try:
@@ -65,7 +66,7 @@ if exp is not None and st.session_state.get("feature_signature") != (tuple(selec
     st.warning("Feature choices changed. Click 'Train and compare models' to refresh all results.")
     exp = None
 
-tab1, tab2, tab3, tab4 = st.tabs(["📦 Dataset", "🧪 EDA", "📈 Results", "📸 Screenshots & exports"])
+tab1, tab2, tab3 = st.tabs(["📦 Dataset", "🧪 EDA", "📈 Results"])
 with tab1:
     # Native Streamlit cards are theme-aware and avoid HTML rendering issues.
     m1, m2, m3 = st.columns(3)
@@ -106,15 +107,3 @@ with tab3:
         with lc: st.pyplot(actual_vs_pred(exp.predictions, chosen))
         with rc: st.pyplot(residuals(exp.predictions, chosen))
         st.caption("Models are ranked by training CV RMSE, not final test metrics. Test estimates were computed once per candidate for descriptive reporting.")
-with tab4:
-    st.write("Recommended screenshots for your 20-slide deck and five-page report:")
-    st.markdown("- Dataset summary and yield distribution\n- Missing-value profile\n- Model leaderboard (CV RMSE / held-out RMSE, MAE, R²)\n- Actual versus predicted for the CV-selected model\n- Residual diagnostics and interpretation")
-    if exp is not None:
-        st.download_button("Download model summary (.csv)", exp.summary.to_csv(index=False),
-                           file_name="model_comparison.csv", mime="text/csv")
-        st.download_button("Download test predictions (.csv)", exp.predictions.to_csv(index=False),
-                           file_name="test_predictions.csv", mime="text/csv")
-        st.download_button("Download run protocol (.json)", json.dumps(exp.config, indent=2),
-                           file_name="run_protocol.json", mime="application/json")
-st.write("Complete list of columns:")
-st.write(df.columns.tolist())

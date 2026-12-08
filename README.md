@@ -22,8 +22,9 @@ Open a VS Code terminal **inside the project folder**, where `app.py` and `requi
 ### Windows (PowerShell)
 
 ```powershell
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
+python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
