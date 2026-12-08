@@ -128,22 +128,13 @@ We standardize numeric inputs, use a one-hot encoder for categoricals, impute mi
 ## 7. Directory structure
 
 ```text
-PharmaYieldIQ_Graduate_Starter_2026/
+PharmaYieldIQ/
 ├── app.py                        # Streamlit UI
 ├── src/data.py                   # CSV loading, feature safety
-├── src/modeling.py               # pipelines, five models, CV
-├── src/plots.py                  # plots for screenshots
-├── scripts/run_experiment.py     # headless runner + PNG exports
-├── tests/test_pipeline.py        # automated checks
 ├── requirements.txt
 ├── data/README.md                # official CSV source
 ├── outputs/                      # scores/predictions after running
 ├── assets/                       # architecture diagram
-├── slides/                       # 20-slide editable presentation
-├── notes/                        # presenter notes
-├── report/                       # DOCX/PDF drafts
 ├── screenshots/README.md         # screenshot checklist
 ├── ABSTRACT.md
-├── CONTRIBUTIONS.md
-└── references/                    # professor instructions
 ```
