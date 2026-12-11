@@ -1,0 +1,57 @@
+# PharmaYieldIQ — Git ignore rules
+
+# Local Python environments (do not upload installed packages)
+.venv/
+venv/
+env/
+ENV/
+
+# Python-generated files and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# macOS / Windows operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and notebook temporary files
+.vscode/
+.idea/
+.ipynb_checkpoints/
+*.swp
+*~
+
+# Local environment configuration and Streamlit secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Logs and temporary folders
+*.log
+.tmp/
+tmp/
+temp/
+
+# Research dataset: obtain Laboratory.csv from the cited source
+# (Project screenshots and generated model results are not ignored.)
+Laboratory.csv
+data/*.csv
+data/*.xlsx
+data/*.xls
+
+# Keep these project deliverables tracked in Git:
+# outputs/plots/*.png
+# outputs/model_comparison.csv
+# outputs/run_protocol.json
+# screenshots/
+# assets/

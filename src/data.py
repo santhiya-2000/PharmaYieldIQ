@@ -1,8 +1,4 @@
 """Dataset checks and conservative selection of early-available predictors.
-
-This academic example deliberately never attempts to recommend manufacturing
-settings or claim operational readiness. Users must decide which variables
-would exist at the specific hypothetical prediction time.
 """
 from __future__ import annotations
 
